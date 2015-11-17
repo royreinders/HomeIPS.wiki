@@ -1,1 +1,0 @@
-Here you'll find out what software we used and how we configured it.
