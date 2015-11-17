@@ -1,6 +1,9 @@
 To configure our Security@Home to run an inline IPS based on Snort we need the following things:
+
 o	Raspberry Pi 2
+
 o	A Belkin F4U047bt USB to RJ45 to use as a second NIC (Or any other USB RJ45 adapter)
+
 o	Snort
 First we are going to make a bridged connection so that traffic will flow correctly from the LAN and from the internet.
 To make sure everything will work we have to plug eth0 into the router and eth1 (2nd NIC) into a switch or directly into your device. The second option is not recommended because the IPS would only work for only that device. With a switch you make sure that it will affect the entire network.
