@@ -14,6 +14,7 @@ To make sure everything will work we have to plug eth0 into the router and eth1 
 After the physical setup has been completed we will SSH into the Raspberry Pi.
 
 1)	Check that your USB to RJ45 is recognized with lsusb.
+![lsusb](http://s14.postimg.org/wfhmwqic1/lsusb.png)
 
 2)	Next we have to setup the network bridge.
 
@@ -42,7 +43,7 @@ Iface br0 inet dhcp
 
 4)	Ifconfig should look like this.
 
- 
+![ifconfig](http://s14.postimg.org/786qwhf81/ifconfig.png)
 
 Notice we have created a third interface called br0. This one bridges the two physical interfaces eth0 and eth1 so that network can flow through the Raspberry Pi running Snort. Br0 also received an ip address. This way the device stays manageable instead of it being hidden from the network.
 
@@ -51,6 +52,7 @@ Next thing we have to do is configure Snort the right way.
 
 1)	Sudo nano /etc/snort/snort.debian.conf
  
+![debianconf](http://s14.postimg.org/9mymgwvgx/debianconf.png)
 
 Make sure the configuration file looks like this. The HOME_NET is something that may differ from your own. This is easy to find out. Just ifconfig and copy your ip all the way up to the last digits. Replace these digits with 0/24. This way the HOME_NET will cover that subnet on the network.
 
@@ -62,7 +64,9 @@ Actually, if you use the Security@Home installation, this will be done automatic
 
 Make sure you setup the same configurations as below. This is necessary to let Snort work correctly.
 
-At the bottom of this file a lot of standard rules are being used. You can disable these rules by prefixing it with an #.
+![snortconf](http://s14.postimg.org/l4ez8dbgx/snortconf.png)
+
+At the bottom of this file a lot of standard rules are being used. You can disable these rules by prefixing it with an #. When a ruleset is already disabled, you can enable it by removing the #.
 
 Right now Snort is configured to run as an IPS in the network. Let’s test it.
 Let’s begin by adding a simple rule to a file in /etc/snort/rules. Make sure this file is enabled in the snort.conf file.
@@ -74,6 +78,10 @@ Before we can test this we have to start Snort.
 sudo snort -d -l /usr/local/log/snort/ -c /etc/snort/snort.conf -i eth0:eth1
 
 The above command starts an instance of snort in deamon (-d) mode. It logs (-l) alerts to the directory of /usr/local/log/snort (you can change this by the way to a directory that you like more). The instance uses config file (-c) /etc/snort/snort.conf on the interface (-i) eth0 and eth1.
+
+![ping](http://s14.postimg.org/cibpnrzgx/ping.png)
+
+
  
 Now let us block facebook!
 
@@ -82,6 +90,10 @@ Reject tcp $HOME_NET any -> $EXTERNAL_NET any (msg:”Facebook alert”; sid:123
 Stop snort and run it again to make sure the new rule is enabled.
 
 *Notice the reject, it prevents packages to continue the flow.
+
+![fb alert](http://s14.postimg.org/97ira5k5t/fbalert.png)
+
+![fb alert web](http://s14.postimg.org/j68badiz5/fbalert2.png)
  
  
 
