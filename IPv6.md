@@ -1,0 +1,1 @@
+Our product also works with IPv6. You can get IPv6 functionality throught a IPv6 tunnel broker. Somebody that can supply this is for example SixXS (https://www.sixxs.net/). We also used SixXS to test our product with IPv6 functionality.
