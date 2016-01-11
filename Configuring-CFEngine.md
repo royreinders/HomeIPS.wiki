@@ -3,21 +3,21 @@ On the server: bootstrap CF-Engine to itself using “sudo cf-agent –bootstrap
 When bootstrapping to a machines own IP CFEngine will automatically set up that machine as the server. 
 You can now bootstrap your clients to the server using the same command “sudo cf-agent –bootstrap <ip of the server>”.
 Now create a policy… Below an example of a policy we use to transfer rules:
-body common control
-{                       
-bundlesequence  => { "copyrules" };
-inputs => { "/var/cfengine/inputs/lib/3.7/stdlib.cf" };
-}
+`body common control`
+`{                       `
+`bundlesequence  => { "copyrules" };`
+`inputs => { "/var/cfengine/inputs/lib/3.7/stdlib.cf" };`
+`}`
 
-bundle agent copyrules
-{
-files:
+`bundle agent copyrules`
+`{`
+`files:`
 
-     "/etc/snort/rules/filename.rules" #Path of destination file
+     `"/etc/snort/rules/filename.rules" #Path of destination file`
 
-      comment => "Copy a file from the policy server to the agent",
-    copy_from => secure_cp("<path to file on server>", "<server IP>"); # Copy remotely from path/filename and specified host
-}
+      `comment => "Copy a file from the policy server to the agent",`
+    `copy_from => secure_cp("<path to file on server>", "<server IP>"); # Copy remotely from path/filename and specified host`
+`}`
 
 You can check the newly made promise for (syntax) errors with the following command: “sudo cf-promises <policyname.cf>”. For more verbose debugging add the “-d” flag. If you don’t get any output your policy passed the check. Next you can test-run the policy against your system by issuing the following command: “sudo cf-agent -Kf /tmp/my-policy.cf”. If everything works like it should the file should now be created.
 Now the policy works we can add it to the promises.cf file located in /var/cfengine/masterfiles/promices.cf. First place the newly made policy in the masterfiles folder (or in a sub directory withing the masterfiles folder) and add it to promises.cf as follows:
