@@ -1,85 +1,32 @@
-**Server Installation**: 
-The server installation is really easy; just follow the tutorial on the cfengine website: https://cfengine.com/learn/installing-cfengine-enterprise-25-free-policyserver/ 
+Install CF-Engine on both the server and the client(s). Using either to pre-compiled versions available on their site or using the newest version by cloning their Github repo and compiling it yourself. Make sure you install the community edition instead of the Enterprise edition.
+On the server: bootstrap CF-Engine to itself using “sudo cf-agent –bootstrap <ip of the server>”. 
+When bootstrapping to a machines own IP CFEngine will automatically set up that machine as the server. 
+You can now bootstrap your clients to the server using the same command “sudo cf-agent –bootstrap <ip of the server>”.
+Now create a policy… Below an example of a policy we use to transfer rules:
+body common control
+{                       
+bundlesequence  => { "copyrules" };
+inputs => { "/var/cfengine/inputs/lib/3.7/stdlib.cf" };
+}
 
+bundle agent copyrules
+{
+files:
 
-**Installation client:**
-First some prerequisites:
+     "/etc/snort/rules/filename.rules" #Path of destination file
 
-apt-get install libssl-dev
+      comment => "Copy a file from the policy server to the agent",
+    copy_from => secure_cp("<path to file on server>", "<server IP>"); # Copy remotely from path/filename and specified host
+}
 
-apt-get install make
-
-apt-get install gcc
-
-apt-get install libbz2-dev
-
-apt-get install libtokyocabinet-dev
-
-apt-get install libpcre3-dev
-
-
-Finally install CFEngine, to be found here: https://cfengine.com/product/community/source-code/ 
-- wget https://s3.amazonaws.com/cfengine-package-repos/tarballs/cfengine-3.7.1.tar.gz 
-- tar xzf cfengine-3.7.1.tar.gz
-- cd cfengine-3.7.1
-- Because our ./configure failed due to mldb missing we needed to install that first;
-     	1) apt-get install git
- 	2) git clone https://github.com/LMDB/lmdb.git 
- 	3) navigate to the directory with the makefile in it.
- 	4) make –f Makefile
- 	5) make install
-- Then the PAM library was missing…
- 	1) apt-get install libpam0g-dev
-- ./configure
-- make
-- make install
-FINALLY!
-Now to configure:
- 	1) Generate keys with “/var/cfengine/bin/cf-key”
- 	2) Bootstrap the host “/var/cfengine/bin/cf-agent --bootstrap serverip”
-
-
-
-
- 
-**Minimal install:**
-
-apt-get update
-apt-get install libssl-dev
-apt-get install libtokyocabinet-dev
-apt-get install libpcre3-dev
-apt-get install gcc
-apt-get install make
-
-wget https://s3.amazonaws.com/cfengine-package-repos/tarballs/cfengine-3.7.1.tar.gz 
-tar xzf cfengine-3.7.1.tar.gz
-cd cfengine-3.7.1
-./configure --with-tokyocabinet --without-pam
-make
-make install
-Now to configure:
- 	1) Generate keys with “/var/cfengine/bin/cf-key”
- 	2) Bootstrap the host “/var/cfengine/bin/cf-agent --bootstrap serverip”
-
- 
-
-**Community edition install**
-CFEngine also provides “Community editions”, meaning CFEngine installations that are made by and for the community, but are not officially supported. Luckily there’s one for the Raspberry Pi to be found at: http://www.cfengineers.net/downloads/cfengine-community-packages/ 
-Simply download and install the .deb package using the following steps:
-
- 	1) wget http://www.cfengineers.net/files/packages/cfengine-community/3.7.1/cfengine-community_3.7.1-1.debian_7_armhf.deb 
-
- 	2) dpkg –I cfengine-3.7.1.deb
-
-We ran into the problem where it couldn’t find the yaml library. If this happens to you it can be easily installed using the following steps:
-
-1)	Look up the latest version on: http://pyyaml.org and get the link from http://pyyaml.org/download/libyaml/
+You can check the newly made promise for (syntax) errors with the following command: “sudo cf-promises <policyname.cf>”. For more verbose debugging add the “-d” flag. If you don’t get any output your policy passed the check. Next you can test-run the policy against your system by issuing the following command: “sudo cf-agent -Kf /tmp/my-policy.cf”. If everything works like it should the file should now be created.
+Now the policy works we can add it to the promises.cf file located in /var/cfengine/masterfiles/promices.cf. First place the newly made policy in the masterfiles folder (or in a sub directory withing the masterfiles folder) and add it to promises.cf as follows:
+You need to add it to the bundlesequence list as well as the inputs list. 
  
-2)	Download the tarball with “wget http://pyyaml.org/download/libyaml/yaml-0.1.6.tar.gz” 
+Now that’s done you can do a final check on the promises.cf file to make sure you haven’t made any mistakes with the “cf-promises promises.cf” command.
 
-3)	Unpack with “tar xzf yaml-0.1.6.tar.gz”
+The way this is all going to work:
+CFEngine will copy everything that is in the masterfiles folder on the server to the /inputs folder on all the bootstrapped clients. Depending on what’s in the promises.cf file all agents will now execute the required promises. In our case that means that it’ll be copying some files.
+This repeats itself every 5 minutes. So every 5 minutes all agents will get a copy of all policy files and instructions on what to do with them. 
 
-4)	Move to the newly created directory “cd yaml-0.1.6”
-
-5)	And install with “./configure”, “make” and “make install” (you may need to install gcc and make if not already installed)
-
+ToDo: Set source folder outside of masterfiles folder and give add permissions to acces those remotely.
